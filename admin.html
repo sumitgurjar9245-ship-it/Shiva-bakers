@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shiva Baker's | Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--brown:#542e20;--gold:#d6a45b;--bg:#f7f3ee;--ink:#302016}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(420px,100%);background:white;padding:30px;border-radius:18px;box-shadow:0 12px 40px #0001}.login h1{font:700 29px 'Playfair Display',serif;color:var(--brown)}.login p{color:#7d6d62}
+input,textarea{width:100%;padding:12px;border:1px solid #ded4ca;border-radius:9px;margin:6px 0 14px;background:#fff}label{font-size:13px;font-weight:700}
+.btn{background:var(--brown);color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:700}.btn.gold{background:var(--gold);color:#2b1a10}.btn.red{background:#a83232}.btn.gray{background:#e9e1d8;color:#3a281e}.btn:disabled{opacity:.6;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:#2b1912;color:white;padding:24px 17px}.brand{font:700 23px 'Playfair Display',serif;padding:5px 10px 28px}.brand span{color:var(--gold)}.side button{width:100%;display:block;text-align:left;background:transparent;color:#f6e9dc;border:0;padding:13px;border-radius:9px;margin:3px 0}.side button.active,.side button:hover{background:#ffffff1a}.side .logout{margin-top:25px;color:#ffd3b9}
+main{padding:28px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}.top h1{font:700 30px 'Playfair Display',serif;margin:0}.muted{color:#817267;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}.card,.box{background:white;border-radius:14px;padding:20px;box-shadow:0 4px 18px #00000008}.card span{font-size:13px;color:#7d6d62}.card strong{display:block;font-size:29px;margin-top:8px}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:15px}.toolbar input{max-width:280px;margin:0}.tablewrap{overflow:auto;background:white;border-radius:14px}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:13px;border-bottom:1px solid #eee5dc;font-size:13px}th{background:#fbf8f4;color:#76675c}td img{width:54px;height:48px;object-fit:cover;border-radius:7px}.actions{display:flex;gap:7px}.actions button{padding:8px 10px;font-size:12px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.full{grid-column:1/-1}.status{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:13px;background:#f2eadf}.status.error{background:#ffebeb;color:#9a2424}.status.ok{background:#e8f6e9;color:#22632b}
+#preview{width:100px;height:85px;object-fit:cover;border-radius:8px;display:none;margin:5px 0 12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{padding:12px;display:flex;flex-wrap:wrap;align-items:center}.brand{width:100%;padding:8px}.side button{width:auto;padding:9px 11px}.side .logout{margin:0 0 0 auto}main{padding:17px}.cards{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.top h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-wrap">
+ <div class="login"><h1>SHIVA <span style="color:#d6a45b">BAKER'S</span></h1><p>Admin Dashboard · Secure owner login</p>
+  <form id="loginForm"><label>Email address</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" style="width:100%">Login to Dashboard</button></form>
+  <div id="loginMsg" class="status hidden"></div><p class="muted">Only the authorised bakery owner can access this dashboard.</p>
+ </div>
+</div>
+<div id="appScreen" class="layout hidden">
+ <aside class="side">
+  <div class="brand">SHIVA <span>BAKER'S</span></div>
+  <button class="active" data-page="overview">▦ Overview</button>
+  <button data-page="products">▣ Manage Products</button>
+  <button data-page="settings">⚙ Store Settings</button>
+  <button id="logout" class="logout">↪ Logout</button>
+ </aside>
+ <main>
+  <div class="top"><div><h1 id="pageTitle">Dashboard Overview</h1><div class="muted">Manage your bakery website</div></div><a class="btn gray" href="./index.html" target="_blank">View Website ↗</a></div>
+  <section id="overviewPage">
+   <div class="cards"><div class="card"><span>Total Products</span><strong id="totalProducts">0</strong></div><div class="card"><span>Active Products</span><strong id="activeProducts">0</strong></div><div class="card"><span>Store</span><strong style="font-size:19px">Online</strong></div></div>
+   <div class="box"><h2>Welcome to your bakery dashboard</h2><p class="muted">Use Manage Products to add new cakes, update prices, upload product photos or remove unavailable items. Changes are saved to Firebase and appear on the customer website.</p><button class="btn" id="goProducts">Manage Products</button></div>
+  </section>
+  <section id="productsPage" class="hidden">
+   <div class="toolbar"><div><h2 style="margin:0">Products</h2><div class="muted">Add, edit, activate or delete menu items</div></div><button class="btn" id="addProduct">+ Add Product</button></div>
+   <div id="productMsg" class="status hidden"></div>
+   <div class="tablewrap"><table><thead><tr><th>Photo</th><th>Product</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productRows"><tr><td colspan="5">Loading products…</td></tr></tbody></table></div>
+  </section>
+  <section id="formPage" class="hidden">
+   <div class="box"><h2 id="formTitle">Add New Product</h2><form id="productForm">
+    <div class="formgrid">
+     <div><label>Product name *</label><input id="pName" required maxlength="70" placeholder="Chocolate Cake"></div>
+     <div><label>Price (₹)</label><input id="pPrice" type="number" min="0" step="1" placeholder="500"></div>
+     <div class="full"><label>Description</label><textarea id="pDesc" rows="3" maxlength="250" placeholder="Short product description"></textarea></div>
+     <div class="full"><label>Product photo</label><input id="pImage" type="file" accept="image/*"><img id="preview" alt="Image preview"><div class="muted">Choose a JPG, PNG or WebP image. Maximum 5 MB.</div></div>
+     <div class="full"><label><input id="pActive" type="checkbox" checked style="width:auto;margin-right:7px">Show this product on customer website</label></div>
+    </div>
+    <button class="btn" id="saveProduct">Save Product</button> <button type="button" class="btn gray" id="cancelForm">Cancel</button>
+   </form></div>
+  </section>
+  <section id="settingsPage" class="hidden">
+   <div class="box"><h2>Store Settings</h2><p class="muted">These details appear on the customer website.</p>
+    <form id="settingsForm">
+     <label>Bakery name</label><input id="sName" required>
+     <label>Phone number (India)</label><input id="sPhone" required>
+     <label>Full address</label><textarea id="sAddress" rows="2"></textarea>
+     <label>Google Maps link</label><input id="sMap" type="url">
+     <label>Google Maps embed URL (optional)</label><input id="sEmbed" type="url" placeholder="https://maps.google.com/maps?...">
+     <button class="btn">Save Settings</button>
+    </form><div id="settingsMsg" class="status hidden"></div>
+   </div>
+  </section>
+ </main>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,getDoc,setDoc,serverTimestamp,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import {firebaseConfig} from "./firebase-config.js";
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
+const $=id=>document.getElementById(id);
+let products=[],editingId=null,oldImagePath=null;
+function message(el,text,type="ok"){el.textContent=text;el.className="status "+type;el.classList.remove("hidden");}
+function showPage(page){
+ ["overview","products","form","settings"].forEach(p=>$(p+"Page").classList.toggle("hidden",p!==page));
+ document.querySelectorAll(".side button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ $("pageTitle").textContent=({overview:"Dashboard Overview",products:"Manage Products",form:editingId?"Edit Product":"Add Product",settings:"Store Settings"})[page];
+}
+document.querySelectorAll(".side button[data-page]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.page==="products")loadProducts();if(b.dataset.page==="settings")loadSettings();showPage(b.dataset.page)}));
+$("goProducts").onclick=()=>{showPage("products");loadProducts()};
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").classList.add("hidden");}catch(err){message($("loginMsg"),friendly(err),"error")}});
+$("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,user=>{if(user){$("loginScreen").classList.add("hidden");$("appScreen").classList.remove("hidden");showPage("overview");loadProducts();}else{$("appScreen").classList.add("hidden");$("loginScreen").classList.remove("hidden");}});
+function friendly(e){return e.code==="auth/invalid-credential"?"Email or password is incorrect.":e.code==="auth/too-many-requests"?"Too many attempts. Please try again later.":e.message||"Something went wrong."}
+async function loadProducts(){
+ try{const snap=await getDocs(query(collection(db,"products"),orderBy("createdAt","desc")));products=snap.docs.map(d=>({id:d.id,...d.data()}));$("totalProducts").textContent=products.length;$("activeProducts").textContent=products.filter(p=>p.active!==false).length;
+ $("productRows").innerHTML=products.length?products.map(p=>`<tr><td><img src="${esc(p.imageUrl||"https://placehold.co/100x80?text=Bakery")}" alt=""></td><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.description||"")}</span></td><td>${p.price!==undefined&&p.price!==""?"₹"+esc(p.price):"—"}</td><td>${p.active===false?"Hidden":"Visible"}</td><td><div class="actions"><button class="btn gray" data-edit="${p.id}">Edit</button><button class="btn red" data-delete="${p.id}">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="5">No products yet. Click Add Product to create your first item.</td></tr>';
+ $("productRows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));$("productRows").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeProduct(b.dataset.delete));
+ }catch(e){$("productRows").innerHTML='<tr><td colspan="5">Could not load products. Check Firebase setup and security rules.</td></tr>';console.error(e);}
+}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("addProduct").onclick=()=>openForm();
+$("cancelForm").onclick=()=>showPage("products");
+$("pImage").onchange=()=>{const f=$("pImage").files[0];if(f){if(f.size>5*1024*1024){alert("Image must be 5 MB or smaller.");$("pImage").value="";return;}$("preview").src=URL.createObjectURL(f);$("preview").style.display="block";}};
+function openForm(p=null){editingId=p?.id||null;oldImagePath=p?.imagePath||null;$("productForm").reset();$("pName").value=p?.name||"";$("pPrice").value=p?.price??"";$("pDesc").value=p?.description||"";$("pActive").checked=p?.active!==false;$("preview").style.display=p?.imageUrl?"block":"none";if(p?.imageUrl)$("preview").src=p.imageUrl;$("formTitle").textContent=p?"Edit Product":"Add New Product";$("saveProduct").textContent="Save Product";showPage("form");}
+function editProduct(id){const p=products.find(x=>x.id===id);if(p)openForm(p);}
+async function removeProduct(id){const p=products.find(x=>x.id===id);if(!p||!confirm(`Delete "${p.name}" permanently?`))return;try{await deleteDoc(doc(db,"products",id));if(p.imagePath){try{await deleteObject(ref(storage,p.imagePath));}catch(e){console.warn("Image cleanup:",e);}}await loadProducts();message($("productMsg"),"Product deleted successfully.");}catch(e){message($("productMsg"),friendly(e),"error");}}
+$("productForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("saveProduct");btn.disabled=true;btn.textContent="Saving…";
+ try{
+  const name=$("pName").value.trim();if(!name)throw new Error("Product name is required.");
+  let imageUrl=oldImageUrlForEdit,imagePath=oldImagePath;
+  const file=$("pImage").files[0];
+  if(file){if(file.size>5*1024*1024)throw new Error("Image must be 5 MB or smaller.");if(!file.type.startsWith("image/"))throw new Error("Please choose an image file.");
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");imagePath=`products/${Date.now()}_${safeName}`;const task=uploadBytesResumable(ref(storage,imagePath),file);await new Promise((resolve,reject)=>task.on("state_changed",null,reject,resolve));imageUrl=await getDownloadURL(ref(storage,imagePath));
+  }
+  const data={name,price:$("pPrice").value===""?"":Number($("pPrice").value),description:$("pDesc").value.trim(),imageUrl:imageUrl||"",imagePath:imagePath||"",active:$("pActive").checked,updatedAt:serverTimestamp()};
+  if(editingId){await updateDoc(doc(db,"products",editingId),data);if(file&&oldImagePath){try{await deleteObject(ref(storage,oldImagePath));}catch(e){console.warn(e);}}}
+  else{data.createdAt=serverTimestamp();await addDoc(collection(db,"products"),data);}
+  await loadProducts();showPage("products");message($("productMsg"),"Product saved successfully. Customer website will show the update.");
+ }catch(err){alert("Could not save product: "+friendly(err));console.error(err);}
+ finally{btn.disabled=false;btn.textContent="Save Product";}
+});
+let oldImageUrlForEdit="";
+const originalOpenForm=openForm;
+function editProduct(id){const p=products.find(x=>x.id===id);if(p){oldImageUrlForEdit=p.imageUrl||"";originalOpenForm(p);}}
+async function loadSettings(){try{const s=await getDoc(doc(db,"settings","store"));const d=s.exists()?s.data():{};$("sName").value=d.shopName||"Shiva Baker's Agra";$("sPhone").value=d.phone||"63957 16310";$("sAddress").value=d.address||"Agra, Uttar Pradesh";$("sMap").value=d.mapUrl||"https://maps.app.goo.gl/i1cNgYiL8TJuSEGd6";$("sEmbed").value=d.mapEmbedUrl||"";}catch(e){message($("settingsMsg"),friendly(e),"error");}}
+$("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await setDoc(doc(db,"settings","store"),{shopName:$("sName").value.trim(),phone:$("sPhone").value.trim(),address:$("sAddress").value.trim(),mapUrl:$("sMap").value.trim(),mapEmbedUrl:$("sEmbed").value.trim(),updatedAt:serverTimestamp()},{merge:true});message($("settingsMsg"),"Store settings saved successfully.");}catch(err){message($("settingsMsg"),friendly(err),"error");}});
+</script>
+</body>
+</html>

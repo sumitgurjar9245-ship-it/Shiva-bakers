@@ -1,0 +1,85 @@
+SHIVA BAKER'S AGRA — FIREBASE WEBSITE + ADMIN DASHBOARD
+======================================================
+
+FILES
+-----
+index.html          Public customer website
+admin.html          Owner login + admin dashboard
+firebase-config.js  Your Firebase web app configuration
+firestore.rules     Database security rules
+storage.rules       Product image security rules
+
+IMPORTANT: Firebase setup is required before the website can connect to its database.
+Do not publish the placeholder config and expect it to work.
+
+STEP 1 — CREATE FIREBASE PROJECT
+--------------------------------
+1. Open https://console.firebase.google.com/
+2. Create a project, e.g. shiva-bakers-agra.
+3. Add a Web App (</> icon).
+4. Copy the Firebase config values into firebase-config.js.
+5. In the Firebase project, create Firestore Database (production mode).
+6. Enable Storage.
+7. In Authentication > Sign-in method, enable Email/Password.
+
+STEP 2 — CREATE OWNER LOGIN
+---------------------------
+1. Firebase Console > Authentication > Users > Add user.
+2. Enter the owner's email and a strong password.
+3. Create the user, then copy that user's UID.
+4. In BOTH firestore.rules and storage.rules, replace:
+   REPLACE_WITH_ADMIN_USER_UID
+   with the exact UID from Authentication.
+5. Publish both rules.
+Never put the owner's password in the website code.
+
+STEP 3 — DATABASE / STORAGE RULES
+---------------------------------
+1. Firestore Database > Rules: paste firestore.rules and Publish.
+2. Storage > Rules: paste storage.rules and Publish.
+These rules allow public visitors to read products/settings, but only the
+specified signed-in admin UID can create, edit or delete them and upload images.
+Do not use open rules such as allow read, write: if true.
+
+STEP 4 — DEPLOY
+---------------
+Upload all three website files (index.html, admin.html, firebase-config.js)
+to the same hosting folder / project and deploy it.
+Use HTTPS hosting. Firebase Auth web sign-in requires an authorised domain:
+Firebase Console > Authentication > Settings > Authorized domains.
+Add your deployed domain if it is not already listed.
+
+CUSTOMER WEBSITE:
+https://YOUR-DOMAIN/
+
+ADMIN DASHBOARD:
+https://YOUR-DOMAIN/admin.html
+
+HOW TO USE ADMIN
+----------------
+1. Open /admin.html.
+2. Login using the owner email/password created in Firebase Authentication.
+3. Choose Manage Products > Add Product.
+4. Enter name, price, description and upload a product image.
+5. Save. The product appears on the public website.
+6. Edit or Delete buttons manage existing products.
+7. Store Settings lets the owner change bakery name, phone, address and map link.
+
+ORDER FLOW
+----------
+Customers click Order on WhatsApp. A WhatsApp message opens with the selected
+product name. Orders are handled in WhatsApp; this version does not store orders
+in Firebase or take online payments.
+
+NOTES
+-----
+- Initial Firebase setup must be completed by the project owner.
+- Product images are uploaded to Firebase Storage.
+- Product records are stored in Cloud Firestore.
+- Firebase may require a billing plan for Storage depending on current project
+  eligibility and Firebase plan requirements. Check the Firebase Console.
+- The admin dashboard is not a public registration page. Create owner accounts
+  only in Firebase Console.
+- Keep Firebase security rules restricted to the correct admin UID.
+- The Google Maps embed in Store Settings is optional. A regular Google Maps
+  share link is used for the directions button.
